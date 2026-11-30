@@ -16,7 +16,12 @@ import {
   updateOrderStatusDb,
   updatePhoneDb,
 } from './src/db/repository.ts';
-import { generatePhoneAdvisorReply, type ChatSpeedMode, type ChatTurn } from './src/lib/gemini.ts';
+import {
+  GeminiServiceError,
+  generatePhoneAdvisorReply,
+  type ChatSpeedMode,
+  type ChatTurn,
+} from './src/lib/gemini.ts';
 import {
   isAdminEmail,
   optionalAuth,
@@ -356,6 +361,10 @@ async function startServer() {
       res.json({ reply, modelUsed });
     } catch (error: unknown) {
       console.error('Gemini chat error:', error);
+      if (error instanceof GeminiServiceError) {
+        res.status(error.statusCode).json({ error: error.message });
+        return;
+      }
       const message = error instanceof Error ? error.message : 'Assistant request failed.';
       res.status(500).json({ error: message });
     }

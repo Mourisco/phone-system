@@ -27,6 +27,7 @@ export function ChatAssistantDrawer({ isOpen, onClose }: ChatAssistantDrawerProp
   const [sending, setSending] = useState(false);
   const [loadingHistory, setLoadingHistory] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [failedPrompt, setFailedPrompt] = useState<string | null>(null);
   const scrollRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
@@ -64,19 +65,27 @@ export function ChatAssistantDrawer({ isOpen, onClose }: ChatAssistantDrawerProp
 
   if (!isOpen) return null;
 
-  async function sendMessage(text: string) {
+  async function sendMessage(text: string, isRetry = false) {
     const trimmed = text.trim();
     if (!trimmed || sending) return;
 
     setError(null);
-    const userMsg: ChatMessage = {
-      id: `user-${Date.now()}`,
-      role: 'user',
-      content: trimmed,
-    };
-    const nextMessages = [...messages, userMsg];
-    setMessages(nextMessages);
-    setInput('');
+    setFailedPrompt(null);
+
+    const historyBeforeSend =
+      isRetry && messages.length > 0 && messages[messages.length - 1].role === 'user'
+        ? messages.slice(0, -1)
+        : messages;
+
+    if (!isRetry) {
+      const userMsg: ChatMessage = {
+        id: `user-${Date.now()}`,
+        role: 'user',
+        content: trimmed,
+      };
+      setMessages([...messages, userMsg]);
+      setInput('');
+    }
     setSending(true);
 
     try {
@@ -92,12 +101,13 @@ export function ChatAssistantDrawer({ isOpen, onClose }: ChatAssistantDrawerProp
         body: JSON.stringify({
           message: trimmed,
           mode: speedMode,
-          history: messages.map((m) => ({ role: m.role, content: m.content })),
+          history: historyBeforeSend.map((m) => ({ role: m.role, content: m.content })),
         }),
       });
       const data = await res.json();
       if (!res.ok) {
         setError(data.error || 'Unable to generate reply.');
+        setFailedPrompt(trimmed);
         return;
       }
       setMessages((prev) => [
@@ -110,6 +120,7 @@ export function ChatAssistantDrawer({ isOpen, onClose }: ChatAssistantDrawerProp
       ]);
     } catch {
       setError('Network error while contacting the Hardware Specialist.');
+      setFailedPrompt(trimmed);
     } finally {
       setSending(false);
     }
@@ -265,8 +276,18 @@ export function ChatAssistantDrawer({ isOpen, onClose }: ChatAssistantDrawerProp
           )}
 
           {error && (
-            <div className="p-3 rounded-lg bg-red-50 border border-red-200 text-xs text-red-700">
-              {error}
+            <div className="p-3 rounded-lg bg-red-50 border border-red-200 text-xs text-red-700 flex items-center justify-between gap-3">
+              <span>{error}</span>
+              {failedPrompt && (
+                <button
+                  type="button"
+                  onClick={() => sendMessage(failedPrompt, true)}
+                  disabled={sending}
+                  className="px-2.5 py-1 rounded bg-white border border-red-300 text-red-800 font-medium hover:bg-red-100 transition-colors shrink-0"
+                >
+                  Retry
+                </button>
+              )}
             </div>
           )}
         </div>

@@ -65,7 +65,7 @@ export default function App() {
   const [showWishlistOnly, setShowWishlistOnly] = useState(false);
   const [isBagOpen, setIsBagOpen] = useState(false);
   const [activePhone, setActivePhone] = useState<Phone | null>(null);
-  const [compareIds, setCompareIds] = useState<number[]>([101, 1, 2]);
+  const [compareIds, setCompareIds] = useState<number[]>([1, 2, 5]);
   const [isTrackerOpen, setIsTrackerOpen] = useState(false);
   const [lastOrderNumber, setLastOrderNumber] = useState<string>('MRD-1042');
   const [isSellerOpen, setIsSellerOpen] = useState(false);
