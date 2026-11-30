@@ -1,0 +1,6 @@
+{
+  "name": "Meridian Mobile",
+  "description": "Direct-to-consumer storefront and inventory system for all varieties of smartphones, rugged devices, foldables, and classic phones, complete with PHP/MySQL/JS source export.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
