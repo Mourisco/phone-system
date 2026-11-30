@@ -5,6 +5,7 @@
     search: '',
     sort: 'featured',
     compareIds: [],
+    wishlistIds: JSON.parse(localStorage.getItem('meridian_php_wishlist') || '[]'),
     bag: JSON.parse(localStorage.getItem('meridian_php_bag') || '[]'),
   };
 
@@ -46,9 +47,15 @@
       const finish = p.finishes?.[0]?.name || 'Standard';
       const storage = p.storage_options?.[0]?.label || '128 GB';
       const inCompare = state.compareIds.includes(p.id);
+      const inWishlist = state.wishlistIds.includes(p.id);
       return `
         <article class="card">
-          <div class="card-media">${escapeHtml(p.brand)} · ${escapeHtml(p.category)}</div>
+          <div class="card-media">
+            <span>${escapeHtml(p.brand)} · ${escapeHtml(p.category)}</span>
+            <button class="wishlist-btn ${inWishlist ? 'active' : ''}" type="button" data-wishlist="${p.id}" aria-pressed="${inWishlist}" aria-label="Toggle wishlist for ${escapeHtml(p.name)}">
+              ${inWishlist ? '♥' : '♡'}
+            </button>
+          </div>
           <div class="card-body">
             <div class="meta">${escapeHtml(p.category)} · ${escapeHtml(p.condition_type)} · ${p.stock > 0 ? p.stock + ' in stock' : 'Sold out'}</div>
             <h3>${escapeHtml(p.brand)} ${escapeHtml(p.name)}</h3>
@@ -56,7 +63,7 @@
             <div class="price">$${Number(p.base_price).toLocaleString()}</div>
             <div class="card-actions">
               <button class="btn-primary" type="button" ${p.stock <= 0 ? 'disabled' : ''} data-add="${p.id}" data-finish="${escapeHtml(finish)}" data-storage="${escapeHtml(storage)}">
-                Add to Bag
+                Quick Add
               </button>
               <button class="btn-secondary" type="button" data-compare="${p.id}">
                 ${inCompare ? 'Comparing' : 'Compare'}
@@ -170,7 +177,10 @@
         });
       }
       renderBag();
-      els.bagDrawer.classList.remove('hidden');
+      addBtn.textContent = 'Added';
+      setTimeout(() => {
+        addBtn.textContent = 'Quick Add';
+      }, 1200);
       return;
     }
 
@@ -184,6 +194,19 @@
       }
       renderPhones();
       renderCompare();
+      return;
+    }
+
+    const wishBtn = e.target.closest('[data-wishlist]');
+    if (wishBtn) {
+      const id = Number(wishBtn.dataset.wishlist);
+      if (state.wishlistIds.includes(id)) {
+        state.wishlistIds = state.wishlistIds.filter((x) => x !== id);
+      } else {
+        state.wishlistIds.push(id);
+      }
+      localStorage.setItem('meridian_php_wishlist', JSON.stringify(state.wishlistIds));
+      renderPhones();
     }
   });
 

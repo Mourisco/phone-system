@@ -181,15 +181,17 @@ export function ProductDetailModal({ phone, onClose, onAddToBag }: ProductDetail
                   onAddToBag(phone, selectedFinish, selectedStorage, finalPrice);
                   onClose();
                 }}
-                className="w-full py-3 px-5 rounded-lg bg-[#18181B] text-white text-sm font-medium hover:bg-zinc-800 disabled:bg-zinc-300 disabled:cursor-not-allowed transition-colors"
+                className="hidden md:block w-full py-3 px-5 rounded-lg bg-[#18181B] text-white text-sm font-medium hover:bg-zinc-800 disabled:bg-zinc-300 disabled:cursor-not-allowed transition-colors"
               >
                 {phone.stock > 0 ? `Add to Bag — $${finalPrice.toLocaleString()}` : 'Currently Out of Stock'}
               </button>
 
-              <div className="flex items-center justify-between text-xs text-zinc-500 pt-1">
+              <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-zinc-500 pt-1">
                 <span className="inline-flex items-center gap-1.5">
                   <ShieldCheck className="w-4 h-4 text-zinc-700" />
-                  24-Month Hardware Warranty
+                  {phone.category === 'iPhone'
+                    ? 'iOS Quick Start eSIM & MagSafe Ready'
+                    : '24-Month Hardware Warranty'}
                 </span>
                 <span className="inline-flex items-center gap-1.5">
                   <Check className="w-3.5 h-3.5 text-zinc-700" />
@@ -198,6 +200,29 @@ export function ProductDetailModal({ phone, onClose, onAddToBag }: ProductDetail
               </div>
             </div>
           </div>
+        </div>
+
+        {/* Sticky Mobile Bottom Buy Bar (iOS safe-area aware) */}
+        <div className="md:hidden sticky bottom-0 left-0 right-0 bg-white/95 backdrop-blur-sm border-t border-[#E5E5E0] px-5 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] flex items-center justify-between gap-4">
+          <div>
+            <div className="text-base font-semibold text-zinc-950 tabular-nums">
+              ${finalPrice.toLocaleString()}
+            </div>
+            <div className="text-[11px] text-zinc-500">
+              {selectedFinish} · {selectedStorage}
+            </div>
+          </div>
+          <button
+            type="button"
+            disabled={phone.stock <= 0}
+            onClick={() => {
+              onAddToBag(phone, selectedFinish, selectedStorage, finalPrice);
+              onClose();
+            }}
+            className="min-h-[44px] px-5 py-2.5 rounded-lg bg-[#18181B] text-white text-sm font-medium hover:bg-zinc-800 disabled:bg-zinc-300 transition-colors whitespace-nowrap shrink-0"
+          >
+            {phone.stock > 0 ? 'Add to Bag' : 'Sold Out'}
+          </button>
         </div>
       </div>
     </div>

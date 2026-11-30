@@ -1,4 +1,5 @@
 export type PhoneCategory =
+  | 'iPhone'
   | 'Flagship'
   | 'Foldable'
   | 'Rugged'
@@ -8,7 +9,7 @@ export type PhoneCategory =
 
 export type PhoneCondition = 'New' | 'Certified Refurbished';
 
-export type PaymentMethod = 'Card' | 'Cash on Delivery' | 'Bank Transfer';
+export type PaymentMethod = 'Apple Pay' | 'Card' | 'Cash on Delivery' | 'Bank Transfer';
 
 export type OrderStatus =
   | 'Confirmed'
@@ -28,6 +29,8 @@ export interface StorageOption {
 }
 
 export type SvgHardwarePreset =
+  | 'iphone-pro'
+  | 'iphone-standard'
   | 'camera-pro'
   | 'flip-clamshell'
   | 'satellite-rugged'

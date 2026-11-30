@@ -3,6 +3,7 @@ import {
   ArrowRight,
   Check,
   Code2,
+  Heart,
   Menu,
   Search,
   ShieldCheck,
@@ -12,6 +13,7 @@ import {
   X,
 } from 'lucide-react';
 import { BagDrawer } from './components/BagDrawer';
+import { ChatAssistantDrawer } from './components/ChatAssistantDrawer';
 import { CompareSection } from './components/CompareBar';
 import { OrderTrackerModal } from './components/OrderTrackerModal';
 import { PhoneMedia } from './components/PhoneMedia';
@@ -22,6 +24,7 @@ import type { BagItem, Order, Phone, PhoneCategory, PhoneCondition } from './typ
 
 const CATEGORIES: Array<'All' | PhoneCategory> = [
   'All',
+  'iPhone',
   'Flagship',
   'Foldable',
   'Rugged',
@@ -51,13 +54,23 @@ export default function App() {
       return [];
     }
   });
+  const [wishlistIds, setWishlistIds] = useState<number[]>(() => {
+    try {
+      const saved = localStorage.getItem('meridian_wishlist_v1');
+      return saved ? (JSON.parse(saved) as number[]) : [];
+    } catch {
+      return [];
+    }
+  });
+  const [showWishlistOnly, setShowWishlistOnly] = useState(false);
   const [isBagOpen, setIsBagOpen] = useState(false);
   const [activePhone, setActivePhone] = useState<Phone | null>(null);
-  const [compareIds, setCompareIds] = useState<number[]>([1, 2]);
+  const [compareIds, setCompareIds] = useState<number[]>([101, 1, 2]);
   const [isTrackerOpen, setIsTrackerOpen] = useState(false);
   const [lastOrderNumber, setLastOrderNumber] = useState<string>('MRD-1042');
   const [isSellerOpen, setIsSellerOpen] = useState(false);
   const [isPhpModalOpen, setIsPhpModalOpen] = useState(false);
+  const [isChatOpen, setIsChatOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [justAddedId, setJustAddedId] = useState<number | null>(null);
 
@@ -88,6 +101,14 @@ export default function App() {
     }
   }, [bag]);
 
+  useEffect(() => {
+    try {
+      localStorage.setItem('meridian_wishlist_v1', JSON.stringify(wishlistIds));
+    } catch {
+      // ignore storage errors
+    }
+  }, [wishlistIds]);
+
   const availableBrands = useMemo(() => {
     const unique = Array.from(new Set(phones.map((p) => p.brand))).sort();
     return ['All', ...unique];
@@ -95,6 +116,9 @@ export default function App() {
 
   const filteredPhones = useMemo(() => {
     let list = [...phones];
+    if (showWishlistOnly) {
+      list = list.filter((p) => wishlistIds.includes(p.id));
+    }
     if (selectedCategory !== 'All') {
       list = list.filter((p) => p.category === selectedCategory);
     }
@@ -129,7 +153,16 @@ export default function App() {
         list.sort((a, b) => Number(b.isFeatured) - Number(a.isFeatured) || a.id - b.id);
     }
     return list;
-  }, [phones, selectedCategory, selectedCondition, selectedBrand, searchQuery, sortBy]);
+  }, [
+    phones,
+    showWishlistOnly,
+    wishlistIds,
+    selectedCategory,
+    selectedCondition,
+    selectedBrand,
+    searchQuery,
+    sortBy,
+  ]);
 
   const comparedPhones = useMemo(
     () => phones.filter((p) => compareIds.includes(p.id)).slice(0, 3),
@@ -142,12 +175,15 @@ export default function App() {
     phone: Phone,
     finish?: string,
     storage?: string,
-    customPrice?: number
+    customPrice?: number,
+    openDrawer = false
   ) {
     if (phone.stock <= 0) return;
     const selectedFinish = finish || phone.finishes[0]?.name || 'Standard';
     const selectedStorage = storage || phone.storageOptions[0]?.label || '128 GB';
-    const unitPrice = customPrice ?? phone.basePrice;
+    const baseDelta =
+      phone.storageOptions.find((s) => s.label === selectedStorage)?.delta ?? 0;
+    const unitPrice = customPrice ?? phone.basePrice + baseDelta;
 
     setBag((prev) => {
       const existingIdx = prev.findIndex(
@@ -182,8 +218,10 @@ export default function App() {
     });
 
     setJustAddedId(phone.id);
-    window.setTimeout(() => setJustAddedId((curr) => (curr === phone.id ? null : curr)), 1200);
-    setIsBagOpen(true);
+    window.setTimeout(() => setJustAddedId((curr) => (curr === phone.id ? null : curr)), 1400);
+    if (openDrawer) {
+      setIsBagOpen(true);
+    }
   }
 
   function handleUpdateQty(index: number, delta: number) {
@@ -217,6 +255,12 @@ export default function App() {
     });
   }
 
+  function handleToggleWishlist(id: number) {
+    setWishlistIds((prev) =>
+      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
+    );
+  }
+
   return (
     <div className="min-h-screen flex flex-col bg-[#F7F7F5] text-[#18181B]">
       {/* Strict 3-Zone Top Bar Contract */}
@@ -246,10 +290,17 @@ export default function App() {
             </a>
             <button
               type="button"
+              onClick={() => setIsChatOpen(true)}
+              className="hover:text-zinc-950 hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0"
+            >
+              Phone Advisor
+            </button>
+            <button
+              type="button"
               onClick={() => setIsTrackerOpen(true)}
               className="hover:text-zinc-950 hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0"
             >
-              Track Order
+              Orders
             </button>
             <button
               type="button"
@@ -258,13 +309,6 @@ export default function App() {
             >
               Seller Desk
             </button>
-            <button
-              type="button"
-              onClick={() => setIsPhpModalOpen(true)}
-              className="hover:text-zinc-950 hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0"
-            >
-              PHP Source
-            </button>
           </nav>
 
           {/* Zone 3: 1 Primary Action */}
@@ -272,7 +316,11 @@ export default function App() {
             <button
               type="button"
               onClick={() => setIsBagOpen(true)}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#18181B] text-white text-xs font-medium hover:bg-zinc-800 transition-colors whitespace-nowrap shrink-0"
+              className={`inline-flex items-center gap-2 px-4 py-2 rounded-lg text-white text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
+                justAddedId !== null
+                  ? 'bg-[#1D4ED8] hover:bg-[#1E40AF]'
+                  : 'bg-[#18181B] hover:bg-zinc-800'
+              }`}
             >
               <ShoppingBag className="w-3.5 h-3.5" />
               <span className="tabular-nums">Bag ({bagCount})</span>
@@ -300,10 +348,19 @@ export default function App() {
               type="button"
               onClick={() => {
                 setMobileMenuOpen(false);
+                setIsChatOpen(true);
+              }}
+            >
+              Phone Advisor
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setMobileMenuOpen(false);
                 setIsTrackerOpen(true);
               }}
             >
-              Track Order
+              Orders
             </button>
             <button
               type="button"
@@ -313,15 +370,6 @@ export default function App() {
               }}
             >
               Seller Desk
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setMobileMenuOpen(false);
-                setIsPhpModalOpen(true);
-              }}
-            >
-              PHP Source
             </button>
           </div>
         )}
@@ -340,7 +388,7 @@ export default function App() {
                   Every Form Factor. Unlocked &amp; Warranted.
                 </h1>
                 <p className="text-base text-zinc-600 leading-relaxed max-w-lg">
-                  Explore Grade 5 titanium flagships, precision foldables, IP69K rugged field phones, 165Hz gaming rigs, palm-sized compacts, and distraction-free 4G classics.
+                  Explore new and certified iPhones, titanium flagships, precision foldables, IP69K rugged field phones, 165Hz gaming rigs, palm-sized compacts, and 4G classics.
                 </p>
                 <div className="flex flex-wrap items-center gap-3 pt-1">
                   <a
@@ -350,12 +398,13 @@ export default function App() {
                     Explore All Varieties
                     <ArrowRight className="w-4 h-4" />
                   </a>
-                  <a
-                    href="#compare"
+                  <button
+                    type="button"
+                    onClick={() => setIsChatOpen(true)}
                     className="inline-flex items-center px-5 py-3 rounded-lg border border-[#E5E5E0] bg-white text-zinc-800 text-sm font-medium hover:border-zinc-400 transition-colors whitespace-nowrap shrink-0"
                   >
-                    Compare Specs
-                  </a>
+                    Ask Phone Advisor
+                  </button>
                 </div>
               </div>
 
@@ -374,9 +423,9 @@ export default function App() {
             {/* Full-Width 4-Column Storefront Guarantees Strip */}
             <div className="mt-10 pt-8 border-t border-[#E5E5E0] grid grid-cols-2 lg:grid-cols-4 gap-6">
               <div>
-                <div className="text-sm font-semibold text-zinc-950">Six Device Varieties</div>
+                <div className="text-sm font-semibold text-zinc-950">iPhone &amp; Android Lineup</div>
                 <div className="text-xs text-zinc-500 mt-0.5">
-                  Flagship, Foldable, Rugged, Gaming, Compact &amp; Classic
+                  iPhone 16 Series, Flagship, Foldable, Rugged, Gaming &amp; Classic
                 </div>
               </div>
               <div>
@@ -386,15 +435,15 @@ export default function App() {
                 </div>
               </div>
               <div>
-                <div className="text-sm font-semibold text-zinc-950">Flexible Checkout</div>
+                <div className="text-sm font-semibold text-zinc-950">Apple Pay &amp; COD</div>
                 <div className="text-xs text-zinc-500 mt-0.5">
-                  Card, Bank Transfer, or Cash on Delivery above $500
+                  Apple Pay, Card, Bank Transfer, or Cash on Delivery
                 </div>
               </div>
               <div>
-                <div className="text-sm font-semibold text-zinc-950">Carrier Unlocked</div>
+                <div className="text-sm font-semibold text-zinc-950">Quick Start eSIM</div>
                 <div className="text-xs text-zinc-500 mt-0.5">
-                  Dual-SIM &amp; eSIM ready across global 5G and 4G bands
+                  Carrier-unlocked Dual eSIM &amp; MagSafe ready worldwide
                 </div>
               </div>
             </div>
@@ -454,9 +503,9 @@ export default function App() {
                   type="search"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="Search model, chip, or brand..."
+                  placeholder="Search iPhone, chip, or brand..."
                   aria-label="Search phones"
-                  className="w-full pl-10 pr-4 py-2 text-sm rounded-lg border border-[#E5E5E0] bg-[#F7F7F5] focus:bg-white focus:outline-none focus:border-[#1D4ED8]"
+                  className="w-full pl-10 pr-4 py-2 text-base sm:text-sm rounded-lg border border-[#E5E5E0] bg-[#F7F7F5] focus:bg-white focus:outline-none focus:border-[#1D4ED8]"
                 />
               </div>
             </div>
@@ -491,6 +540,23 @@ export default function App() {
                   <option value="New">Brand New</option>
                   <option value="Certified Refurbished">Certified Refurbished</option>
                 </select>
+                <button
+                  type="button"
+                  aria-pressed={showWishlistOnly}
+                  onClick={() => setShowWishlistOnly((v) => !v)}
+                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg border transition-colors whitespace-nowrap shrink-0 ${
+                    showWishlistOnly
+                      ? 'border-rose-300 bg-rose-50 text-rose-700'
+                      : 'border-[#E5E5E0] bg-white text-zinc-700 hover:border-zinc-400'
+                  }`}
+                >
+                  <Heart
+                    className={`w-3.5 h-3.5 ${
+                      showWishlistOnly ? 'fill-rose-600 text-rose-600' : 'text-zinc-500'
+                    }`}
+                  />
+                  <span className="tabular-nums">Wishlist ({wishlistIds.length})</span>
+                </button>
               </div>
 
               <div className="flex items-center gap-2">
@@ -546,6 +612,7 @@ export default function App() {
               <button
                 type="button"
                 onClick={() => {
+                  setShowWishlistOnly(false);
                   setSelectedCategory('All');
                   setSelectedBrand('All');
                   setSelectedCondition('All');
@@ -560,6 +627,7 @@ export default function App() {
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7">
               {filteredPhones.map((phone) => {
                 const isCompared = compareIds.includes(phone.id);
+                const isWishlisted = wishlistIds.includes(phone.id);
                 const wasAdded = justAddedId === phone.id;
 
                 return (
@@ -567,20 +635,43 @@ export default function App() {
                     key={phone.id}
                     className="group bg-white rounded-xl border border-[#E5E5E0] overflow-hidden flex flex-col transition-transform duration-200 hover:-translate-y-0.5 hover:shadow-md"
                   >
-                    <button
-                      type="button"
-                      onClick={() => setActivePhone(phone)}
-                      className="text-left block w-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D4ED8]"
-                      aria-label={`Inspect ${phone.brand} ${phone.name}`}
-                    >
-                      <PhoneMedia
-                        name={phone.name}
-                        brand={phone.brand}
-                        imageUrl={phone.imageUrl}
-                        svgPreset={phone.svgPreset}
-                        className="aspect-[4/3] w-full border-b border-[#E5E5E0]"
-                      />
-                    </button>
+                    <div className="relative">
+                      <button
+                        type="button"
+                        onClick={() => setActivePhone(phone)}
+                        className="text-left block w-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D4ED8]"
+                        aria-label={`Inspect ${phone.brand} ${phone.name}`}
+                      >
+                        <PhoneMedia
+                          name={phone.name}
+                          brand={phone.brand}
+                          imageUrl={phone.imageUrl}
+                          svgPreset={phone.svgPreset}
+                          className="aspect-[4/3] w-full border-b border-[#E5E5E0]"
+                        />
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => handleToggleWishlist(phone.id)}
+                        aria-pressed={isWishlisted}
+                        aria-label={
+                          isWishlisted
+                            ? `Remove ${phone.name} from wishlist`
+                            : `Save ${phone.name} to wishlist`
+                        }
+                        title={isWishlisted ? 'Saved to Wishlist' : 'Save to Wishlist'}
+                        className={`absolute top-3 right-3 w-10 h-10 inline-flex items-center justify-center rounded-lg border transition-colors ${
+                          isWishlisted
+                            ? 'bg-white border-rose-200 text-rose-600 shadow-sm'
+                            : 'bg-white/90 border-[#E5E5E0] text-zinc-600 hover:text-zinc-950 hover:border-zinc-400'
+                        }`}
+                      >
+                        <Heart
+                          className={`w-4 h-4 ${isWishlisted ? 'fill-rose-600' : ''}`}
+                        />
+                      </button>
+                    </div>
 
                     <div className="p-5 flex-1 flex flex-col">
                       {/* Unboxed metadata with typographic separators */}
@@ -635,7 +726,13 @@ export default function App() {
                           type="button"
                           disabled={phone.stock <= 0}
                           onClick={() => handleAddToBag(phone)}
-                          className="flex-1 inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-lg bg-[#18181B] text-white text-xs font-medium hover:bg-zinc-800 disabled:bg-zinc-300 disabled:cursor-not-allowed transition-colors whitespace-nowrap"
+                          title={`Quick Add ${phone.finishes[0]?.name || 'Standard'} · ${phone.storageOptions[0]?.label || '128 GB'}`}
+                          aria-label={`Quick Add ${phone.name} (${phone.finishes[0]?.name || 'Standard'}, ${phone.storageOptions[0]?.label || '128 GB'}) to bag`}
+                          className={`flex-1 min-h-[40px] inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg text-white text-xs font-medium disabled:bg-zinc-300 disabled:cursor-not-allowed transition-colors whitespace-nowrap ${
+                            wasAdded
+                              ? 'bg-[#1D4ED8] hover:bg-[#1E40AF]'
+                              : 'bg-[#18181B] hover:bg-zinc-800'
+                          }`}
                         >
                           {wasAdded ? (
                             <>
@@ -643,7 +740,7 @@ export default function App() {
                               Added
                             </>
                           ) : phone.stock > 0 ? (
-                            'Add to Bag'
+                            'Quick Add'
                           ) : (
                             'Out of Stock'
                           )}
@@ -766,7 +863,7 @@ export default function App() {
         phone={activePhone}
         onClose={() => setActivePhone(null)}
         onAddToBag={(phone, finish, storage, price) =>
-          handleAddToBag(phone, finish, storage, price)
+          handleAddToBag(phone, finish, storage, price, true)
         }
       />
 
@@ -795,6 +892,11 @@ export default function App() {
       <PhpExportModal
         isOpen={isPhpModalOpen}
         onClose={() => setIsPhpModalOpen(false)}
+      />
+
+      <ChatAssistantDrawer
+        isOpen={isChatOpen}
+        onClose={() => setIsChatOpen(false)}
       />
     </div>
   );

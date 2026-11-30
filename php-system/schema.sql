@@ -7,7 +7,7 @@ CREATE TABLE IF NOT EXISTS phones (
   sku VARCHAR(40) NOT NULL UNIQUE,
   brand VARCHAR(60) NOT NULL,
   name VARCHAR(120) NOT NULL,
-  category ENUM('Flagship', 'Foldable', 'Rugged', 'Gaming', 'Compact', 'Classic') NOT NULL,
+  category ENUM('iPhone', 'Flagship', 'Foldable', 'Rugged', 'Gaming', 'Compact', 'Classic') NOT NULL,
   condition_type ENUM('New', 'Certified Refurbished') NOT NULL DEFAULT 'New',
   base_price DECIMAL(10, 2) NOT NULL,
   stock INT NOT NULL DEFAULT 0,
@@ -32,7 +32,7 @@ CREATE TABLE IF NOT EXISTS orders (
   customer_phone VARCHAR(40) NOT NULL,
   shipping_address VARCHAR(255) NOT NULL,
   postal_code VARCHAR(24) NOT NULL,
-  payment_method ENUM('Card', 'Cash on Delivery', 'Bank Transfer') NOT NULL DEFAULT 'Card',
+  payment_method ENUM('Apple Pay', 'Card', 'Cash on Delivery', 'Bank Transfer') NOT NULL DEFAULT 'Card',
   subtotal DECIMAL(10, 2) NOT NULL,
   shipping_fee DECIMAL(10, 2) NOT NULL DEFAULT 0.00,
   tax_amount DECIMAL(10, 2) NOT NULL DEFAULT 0.00,
@@ -57,6 +57,9 @@ CREATE TABLE IF NOT EXISTS order_items (
 INSERT INTO phones
 (sku, brand, name, category, condition_type, base_price, stock, display_spec, processor_spec, camera_spec, battery_spec, durability_spec, summary, finishes_json, storage_options_json, is_featured)
 VALUES
+('MRD-IPH-16PM', 'Apple', 'iPhone 16 Pro Max', 'iPhone', 'New', 1199.00, 21, '6.9" Super Retina XDR 120Hz', 'Apple A18 Pro 3nm', '48MP Fusion 5x Telephoto', '33h Video · 25W MagSafe', 'IP68 · Grade 5 Titanium', 'Titanium iPhone with Camera Control, 4K 120fps Dolby Vision, and Dual eSIM Quick Start.', '[{"name":"Desert Titanium","hex":"#C5A992"},{"name":"Natural Titanium","hex":"#9A968E"},{"name":"Black Titanium","hex":"#1F1F23"}]', '[{"label":"256 GB","delta":0},{"label":"512 GB","delta":200},{"label":"1 TB","delta":400}]', 1),
+('MRD-IPH-16', 'Apple', 'iPhone 16', 'iPhone', 'New', 799.00, 28, '6.1" Super Retina XDR OLED', 'Apple A18 3nm', '48MP Fusion 2x Telephoto', '22h Video · MagSafe + USB-C', 'IP68 · Ceramic Shield', 'Color-infused glass back, Action button, Spatial Photos, and Apple Intelligence.', '[{"name":"Ultramarine","hex":"#3B5BDB"},{"name":"Teal","hex":"#2B8A88"},{"name":"Black","hex":"#1C1C1E"}]', '[{"label":"128 GB","delta":0},{"label":"256 GB","delta":100},{"label":"512 GB","delta":300}]', 1),
+('MRD-IPH-16E', 'Apple', 'iPhone 16e', 'iPhone', 'New', 599.00, 25, '6.1" Super Retina XDR OLED', 'Apple A18 + C1 5G Modem', '48MP 2-in-1 Fusion', '26h Video · USB-C', 'IP68 · Aerospace Aluminum', 'Entry A18 iPhone with Face ID, Action button, and all-day battery life.', '[{"name":"Matte White","hex":"#F4F3EF"},{"name":"Matte Black","hex":"#1F1F21"}]', '[{"label":"128 GB","delta":0},{"label":"256 GB","delta":100}]', 0),
 ('MRD-FLG-16T', 'Apex', 'Apex 16 Titanium Pro', 'Flagship', 'New', 1199.00, 18, '6.7" LTPO OLED 120Hz', 'A18 Neural 3nm', '48MP Triple Periscope 5x', '4,685 mAh · 45W', 'IP68 · Grade 5 Titanium', 'Machined Grade 5 titanium chassis with tetraprism 5x optical zoom and ProRAW pipeline.', '[{"name":"Natural Titanium","hex":"#9A968E"},{"name":"Obsidian Black","hex":"#1C1C1E"},{"name":"Desert Stone","hex":"#C9B9A6"}]', '[{"label":"256 GB","delta":0},{"label":"512 GB","delta":200},{"label":"1 TB","delta":400}]', 1),
 ('MRD-FLD-7Z', 'Veloce', 'Veloce Fold Studio', 'Foldable', 'New', 1699.00, 9, '7.8" Dual LTPO AMOLED', 'Snapdragon 8 Elite', '50MP Hasselblad Triple', '5,000 mAh · 67W', 'IPX8 · Carbon Hinge', 'Ultra-thin 9.2mm book-style foldable built for split-screen spreadsheets, CAD, and media.', '[{"name":"Graphite Matte","hex":"#2F3136"},{"name":"Silver Alloy","hex":"#C7CCD1"}]', '[{"label":"512 GB","delta":0},{"label":"1 TB","delta":240}]', 1),
 ('MRD-RGD-X9', 'TerraCore', 'TerraCore Ridge X9', 'Rugged', 'New', 749.00, 24, '6.5" Gorilla Victus 2', 'Dimensity 8350 5G', '64MP Night Vision + Thermal', '10,800 mAh · 66W', 'IP69K · MIL-STD-810H', 'Submersible field phone with dual-frequency satellite SOS, FLIR thermal imaging, and 4-day battery.', '[{"name":"Slate Armor","hex":"#353B42"},{"name":"Expedition Olive","hex":"#4C5642"}]', '[{"label":"256 GB","delta":0},{"label":"512 GB","delta":120}]', 1),

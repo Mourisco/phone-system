@@ -12,6 +12,46 @@ interface PhoneMediaProps {
 
 function SvgHardwareRender({ preset }: { preset: SvgHardwarePreset }) {
   switch (preset) {
+    case 'iphone-pro':
+      return (
+        <svg viewBox="0 0 320 240" className="w-full h-full" aria-hidden="true">
+          <rect x="0" y="0" width="320" height="240" fill="#F1F1EE" />
+          <ellipse cx="160" cy="206" rx="74" ry="8" fill="#D6D5CE" />
+          {/* Rear Titanium Chassis */}
+          <rect x="78" y="26" width="94" height="174" rx="18" fill="#B6ABA0" stroke="#78716C" strokeWidth="2" />
+          <rect x="83" y="31" width="84" height="164" rx="15" fill="#C9BEB3" />
+          {/* Triple Pro Camera Plateau */}
+          <rect x="90" y="38" width="42" height="42" rx="11" fill="#A89D92" stroke="#78716C" strokeWidth="1.2" />
+          <circle cx="101" cy="49" r="7.5" fill="#18181B" stroke="#71717A" strokeWidth="1.5" />
+          <circle cx="101" cy="69" r="7.5" fill="#18181B" stroke="#71716C" strokeWidth="1.5" />
+          <circle cx="120" cy="59" r="7.5" fill="#18181B" stroke="#71717A" strokeWidth="1.5" />
+          <circle cx="120" cy="46" r="2.8" fill="#FDE68A" />
+          <circle cx="120" cy="72" r="3" fill="#27272A" />
+          {/* Front Dynamic Island Display */}
+          <rect x="148" y="26" width="94" height="174" rx="18" fill="#18181B" stroke="#52525B" strokeWidth="2" />
+          <rect x="153" y="31" width="84" height="164" rx="14" fill="#0F172A" />
+          <rect x="180" y="38" width="30" height="7" rx="3.5" fill="#09090B" />
+          <path d="M164 150 Q195 110 226 146 L226 184 L164 184 Z" fill="#1E293B" opacity="0.65" />
+        </svg>
+      );
+    case 'iphone-standard':
+      return (
+        <svg viewBox="0 0 320 240" className="w-full h-full" aria-hidden="true">
+          <rect x="0" y="0" width="320" height="240" fill="#F1F1EE" />
+          <ellipse cx="160" cy="206" rx="70" ry="8" fill="#D6D5CE" />
+          {/* Rear Ultramarine/Slate Glass */}
+          <rect x="84" y="28" width="90" height="170" rx="17" fill="#3B5BDB" stroke="#1E40AF" strokeWidth="2" />
+          <rect x="92" y="38" width="24" height="44" rx="12" fill="#2F49B8" stroke="#1E3A8A" strokeWidth="1.2" />
+          <circle cx="104" cy="49" r="7.5" fill="#0F172A" stroke="#93C5FD" strokeWidth="1.2" />
+          <circle cx="104" cy="70" r="7.5" fill="#0F172A" stroke="#93C5FD" strokeWidth="1.2" />
+          <circle cx="124" cy="59" r="3" fill="#FEF3C7" />
+          {/* Front Dynamic Island */}
+          <rect x="148" y="28" width="90" height="170" rx="17" fill="#18181B" stroke="#3F3F46" strokeWidth="2" />
+          <rect x="153" y="33" width="80" height="160" rx="13" fill="#1E293B" />
+          <rect x="179" y="40" width="28" height="6.5" rx="3.25" fill="#09090B" />
+          <circle cx="193" cy="116" r="24" fill="#3B82F6" opacity="0.2" />
+        </svg>
+      );
     case 'camera-pro':
       return (
         <svg viewBox="0 0 320 240" className="w-full h-full" aria-hidden="true">

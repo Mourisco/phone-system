@@ -64,7 +64,7 @@ body {
 
 .filters { display: flex; gap: 0.75rem; }
 .filters input, .filters select, .admin-form input, .admin-form select, .admin-form textarea, .checkout-form input, .checkout-form select {
-  padding: 0.625rem 0.875rem; border: 1px solid var(--border); border-radius: 0.5rem; background: var(--surface); font-size: 0.875rem;
+  padding: 0.625rem 0.875rem; border: 1px solid var(--border); border-radius: 0.5rem; background: var(--surface); font-size: 1rem;
 }
 
 .phone-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 1.75rem; }
@@ -73,7 +73,13 @@ body {
   overflow: hidden; display: flex; flex-direction: column; transition: transform 160ms ease;
 }
 .card:hover { transform: translateY(-2px); }
-.card-media { aspect-ratio: 4 / 3; background: var(--pedestal); display: grid; place-items: center; font-weight: 600; color: var(--muted); }
+.card-media { position: relative; aspect-ratio: 4 / 3; background: var(--pedestal); display: grid; place-items: center; font-weight: 600; color: var(--muted); }
+.wishlist-btn {
+  position: absolute; top: 0.75rem; right: 0.75rem; width: 2.25rem; height: 2.25rem;
+  border-radius: 0.5rem; border: 1px solid var(--border); background: #fff; color: var(--muted);
+  font-size: 1rem; line-height: 1; cursor: pointer; display: grid; place-items: center;
+}
+.wishlist-btn.active { color: #e11d48; border-color: #fecdd3; }
 .card-body { padding: 1.25rem; display: flex; flex-direction: column; gap: 0.5rem; flex: 1; }
 .meta { font-size: 0.75rem; color: var(--muted); }
 .price { font-variant-numeric: tabular-nums; font-weight: 600; font-size: 1rem; margin-top: auto; }

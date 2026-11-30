@@ -1,6 +1,202 @@
 {
-  "nextPhoneId": 13,
+  "nextPhoneId": 105,
   "phones": [
+    {
+      "id": 101,
+      "sku": "MRD-IPH-16PM",
+      "brand": "Apple",
+      "name": "iPhone 16 Pro Max",
+      "category": "iPhone",
+      "condition": "New",
+      "basePrice": 1199,
+      "stock": 21,
+      "displaySpec": "6.9\" Super Retina XDR · 120Hz",
+      "processorSpec": "Apple A18 Pro 3nm",
+      "cameraSpec": "48MP Fusion · 5x Telephoto",
+      "batterySpec": "33h Video · 25W MagSafe",
+      "durabilitySpec": "IP68 · Grade 5 Titanium",
+      "networkSpec": "Unlocked 5G · Dual eSIM",
+      "weightSpec": "227 g",
+      "summary": "Aerospace-grade titanium design with Camera Control, 4K 120fps Dolby Vision, and seamless iOS Quick Start eSIM transfer.",
+      "finishes": [
+        {
+          "name": "Desert Titanium",
+          "hex": "#C5A992"
+        },
+        {
+          "name": "Natural Titanium",
+          "hex": "#9A968E"
+        },
+        {
+          "name": "Black Titanium",
+          "hex": "#1F1F23"
+        },
+        {
+          "name": "White Titanium",
+          "hex": "#EDEBE6"
+        }
+      ],
+      "storageOptions": [
+        {
+          "label": "256 GB",
+          "delta": 0
+        },
+        {
+          "label": "512 GB",
+          "delta": 200
+        },
+        {
+          "label": "1 TB",
+          "delta": 400
+        }
+      ],
+      "svgPreset": "iphone-pro",
+      "isFeatured": true,
+      "rating": 4.9,
+      "reviewCount": 418
+    },
+    {
+      "id": 102,
+      "sku": "MRD-IPH-16",
+      "brand": "Apple",
+      "name": "iPhone 16",
+      "category": "iPhone",
+      "condition": "New",
+      "basePrice": 799,
+      "stock": 28,
+      "displaySpec": "6.1\" Super Retina XDR OLED",
+      "processorSpec": "Apple A18 3nm",
+      "cameraSpec": "48MP Fusion · 2x Telephoto",
+      "batterySpec": "22h Video · MagSafe + USB-C",
+      "durabilitySpec": "IP68 · Ceramic Shield",
+      "networkSpec": "Unlocked 5G · Dual eSIM",
+      "weightSpec": "170 g",
+      "summary": "Color-infused glass back, customizable Action button, Spatial Photos, and built-in Apple Intelligence.",
+      "finishes": [
+        {
+          "name": "Ultramarine",
+          "hex": "#3B5BDB"
+        },
+        {
+          "name": "Teal",
+          "hex": "#2B8A88"
+        },
+        {
+          "name": "White",
+          "hex": "#F3F3F1"
+        },
+        {
+          "name": "Black",
+          "hex": "#1C1C1E"
+        }
+      ],
+      "storageOptions": [
+        {
+          "label": "128 GB",
+          "delta": 0
+        },
+        {
+          "label": "256 GB",
+          "delta": 100
+        },
+        {
+          "label": "512 GB",
+          "delta": 300
+        }
+      ],
+      "svgPreset": "iphone-standard",
+      "isFeatured": true,
+      "rating": 4.8,
+      "reviewCount": 305
+    },
+    {
+      "id": 103,
+      "sku": "MRD-IPH-16E",
+      "brand": "Apple",
+      "name": "iPhone 16e",
+      "category": "iPhone",
+      "condition": "New",
+      "basePrice": 599,
+      "stock": 25,
+      "displaySpec": "6.1\" Super Retina XDR OLED",
+      "processorSpec": "Apple A18 + C1 5G Modem",
+      "cameraSpec": "48MP 2-in-1 Fusion",
+      "batterySpec": "26h Video · USB-C",
+      "durabilitySpec": "IP68 · Aerospace Aluminum",
+      "networkSpec": "Unlocked 5G · Dual eSIM",
+      "weightSpec": "167 g",
+      "summary": "Accessible entry into the A18 iOS generation with Face ID, Action button, and standout all-day battery endurance.",
+      "finishes": [
+        {
+          "name": "Matte White",
+          "hex": "#F4F3EF"
+        },
+        {
+          "name": "Matte Black",
+          "hex": "#1F1F21"
+        }
+      ],
+      "storageOptions": [
+        {
+          "label": "128 GB",
+          "delta": 0
+        },
+        {
+          "label": "256 GB",
+          "delta": 100
+        }
+      ],
+      "svgPreset": "iphone-standard",
+      "isFeatured": false,
+      "rating": 4.8,
+      "reviewCount": 142
+    },
+    {
+      "id": 104,
+      "sku": "MRD-IPH-15PR",
+      "brand": "Apple",
+      "name": "iPhone 15 Pro Certified",
+      "category": "iPhone",
+      "condition": "Certified Refurbished",
+      "basePrice": 829,
+      "stock": 14,
+      "displaySpec": "6.1\" LTPO Super Retina · 120Hz",
+      "processorSpec": "Apple A17 Pro 3nm",
+      "cameraSpec": "48MP ProRAW · 3x Optical",
+      "batterySpec": "100% New Cell · USB-C 10Gbps",
+      "durabilitySpec": "IP68 · Brushed Titanium",
+      "networkSpec": "Unlocked 5G · Dual eSIM",
+      "weightSpec": "187 g",
+      "summary": "Meridian 72-point lab inspected iPhone 15 Pro with fresh OEM battery cell, Titanium chassis, and 24-month warranty.",
+      "finishes": [
+        {
+          "name": "Blue Titanium",
+          "hex": "#374151"
+        },
+        {
+          "name": "Natural Titanium",
+          "hex": "#9A968E"
+        }
+      ],
+      "storageOptions": [
+        {
+          "label": "128 GB",
+          "delta": 0
+        },
+        {
+          "label": "256 GB",
+          "delta": 100
+        },
+        {
+          "label": "512 GB",
+          "delta": 240
+        }
+      ],
+      "svgPreset": "iphone-pro",
+      "isFeatured": false,
+      "rating": 4.9,
+      "reviewCount": 276
+    },
     {
       "id": 1,
       "sku": "MRD-FLG-16T",

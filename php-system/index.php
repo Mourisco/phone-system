@@ -4,8 +4,9 @@ declare(strict_types=1);
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Meridian Mobile — All Varieties of Phones</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <title>Meridian Mobile — iPhones &amp; All Varieties of Phones</title>
   <link rel="stylesheet" href="assets/css/styles.css" />
 </head>
 <body>
@@ -41,6 +42,7 @@ declare(strict_types=1);
       <div class="toolbar">
         <div class="category-tabs" id="category-tabs">
           <button class="tab active" data-category="All" type="button">All Varieties</button>
+          <button class="tab" data-category="iPhone" type="button">iPhone</button>
           <button class="tab" data-category="Flagship" type="button">Flagship</button>
           <button class="tab" data-category="Foldable" type="button">Foldable</button>
           <button class="tab" data-category="Rugged" type="button">Rugged</button>
@@ -91,6 +93,7 @@ declare(strict_types=1);
       <input name="shipping_address" type="text" placeholder="Street Address & City" required />
       <input name="postal_code" type="text" placeholder="Postal Code" required />
       <select name="payment_method">
+        <option value="Apple Pay">Apple Pay</option>
         <option value="Card">Credit / Debit Card</option>
         <option value="Cash on Delivery">Cash on Delivery (COD)</option>
         <option value="Bank Transfer">Bank Transfer</option>

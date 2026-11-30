@@ -1,5 +1,6 @@
-import { useEffect, useState, type FormEvent } from 'react';
-import { Plus, Trash2, X } from 'lucide-react';
+import { useCallback, useEffect, useState, type FormEvent } from 'react';
+import { Lock, LogOut, Plus, Trash2, X } from 'lucide-react';
+import { useAuth } from '../contexts/AuthContext';
 import type { Order, OrderStatus, Phone, PhoneCategory, PhoneCondition } from '../types/phone';
 
 interface SellerDeskModalProps {
@@ -9,7 +10,7 @@ interface SellerDeskModalProps {
   onInventoryChanged: () => void;
 }
 
-const CATEGORIES: PhoneCategory[] = ['Flagship', 'Foldable', 'Rugged', 'Gaming', 'Compact', 'Classic'];
+const CATEGORIES: PhoneCategory[] = ['iPhone', 'Flagship', 'Foldable', 'Rugged', 'Gaming', 'Compact', 'Classic'];
 const ORDER_STATUSES: OrderStatus[] = ['Confirmed', 'Packed', 'Shipped', 'Delivered', 'Cancelled'];
 
 export function SellerDeskModal({
@@ -18,6 +19,7 @@ export function SellerDeskModal({
   onClose,
   onInventoryChanged,
 }: SellerDeskModalProps) {
+  const { user, isAdmin, authError, getFreshToken, signInWithGoogle, signOutUser } = useAuth();
   const [tab, setTab] = useState<'inventory' | 'orders' | 'add'>('inventory');
   const [orders, setOrders] = useState<Order[]>([]);
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
@@ -37,48 +39,75 @@ export function SellerDeskModal({
   const [durabilitySpec, setDurabilitySpec] = useState('');
   const [summary, setSummary] = useState('');
 
-  async function fetchOrders() {
-    const res = await fetch('/api/orders');
+  const fetchOrders = useCallback(async () => {
+    const token = await getFreshToken();
+    if (!token) return;
+    const res = await fetch('/api/orders', {
+      headers: { Authorization: `Bearer ${token}` },
+    });
     if (res.ok) {
       const data = await res.json();
       setOrders(data.orders || []);
     }
-  }
+  }, [getFreshToken]);
 
   useEffect(() => {
     if (isOpen) {
-      fetchOrders();
       setStatusMsg(null);
+      if (user && isAdmin) {
+        fetchOrders();
+      }
     }
-  }, [isOpen]);
+  }, [isOpen, user, isAdmin, fetchOrders]);
 
   if (!isOpen) return null;
 
   async function handleQuickPatch(id: number, patch: { basePrice?: number; stock?: number }) {
+    const token = await getFreshToken();
+    if (!token) return;
     const res = await fetch(`/api/phones/${id}`, {
       method: 'PATCH',
-      headers: { 'Content-Type': 'application/json' },
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token}`,
+      },
       body: JSON.stringify(patch),
     });
+    const data = await res.json();
     if (res.ok) {
       setStatusMsg('Inventory record updated.');
       onInventoryChanged();
+    } else {
+      setStatusMsg(data.error || 'Update failed.');
     }
   }
 
   async function handleDelete(id: number) {
-    const res = await fetch(`/api/phones/${id}`, { method: 'DELETE' });
+    const token = await getFreshToken();
+    if (!token) return;
+    const res = await fetch(`/api/phones/${id}`, {
+      method: 'DELETE',
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    const data = await res.json();
     if (res.ok) {
       setStatusMsg('Device removed from catalog.');
       onInventoryChanged();
+    } else {
+      setStatusMsg(data.error || 'Could not remove device.');
     }
   }
 
   async function handleAddPhone(e: FormEvent) {
     e.preventDefault();
+    const token = await getFreshToken();
+    if (!token) return;
     const res = await fetch('/api/phones', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token}`,
+      },
       body: JSON.stringify({
         sku,
         brand,
@@ -95,6 +124,7 @@ export function SellerDeskModal({
         summary,
       }),
     });
+    const data = await res.json();
     if (res.ok) {
       setSku('');
       setBrand('');
@@ -108,19 +138,88 @@ export function SellerDeskModal({
       setStatusMsg('New phone added to live storefront.');
       setTab('inventory');
       onInventoryChanged();
+    } else {
+      setStatusMsg(data.error || 'Failed to add phone.');
     }
   }
 
   async function handleOrderStatusChange(orderNumber: string, newStatus: OrderStatus) {
+    const token = await getFreshToken();
+    if (!token) return;
     const res = await fetch(`/api/orders/${encodeURIComponent(orderNumber)}`, {
       method: 'PATCH',
-      headers: { 'Content-Type': 'application/json' },
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token}`,
+      },
       body: JSON.stringify({ status: newStatus }),
     });
     if (res.ok) {
       setStatusMsg(`Order ${orderNumber} updated to ${newStatus}.`);
       fetchOrders();
     }
+  }
+
+  if (!user || !isAdmin) {
+    return (
+      <div
+        className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 backdrop-blur-[2px] p-4"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="seller-desk-auth-title"
+      >
+        <div className="w-full max-w-md bg-white rounded-xl border border-[#E5E5E0] shadow-xl p-6 space-y-5">
+          <div className="flex items-start justify-between gap-4">
+            <div className="inline-flex items-center gap-2 text-zinc-950 font-semibold">
+              <Lock className="w-4 h-4 text-[#1D4ED8]" />
+              <h2 id="seller-desk-auth-title">Seller Desk Authentication</h2>
+            </div>
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label="Close seller desk"
+              className="w-8 h-8 inline-flex items-center justify-center rounded-lg border border-[#E5E5E0] text-zinc-600 hover:text-zinc-950"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          </div>
+
+          {!user ? (
+            <div className="space-y-4">
+              <p className="text-sm text-zinc-600 leading-relaxed">
+                Sign in with your authorized store administrator Google account to manage phone inventory, pricing, and customer shipments.
+              </p>
+              {authError && (
+                <div className="p-3 rounded-lg bg-red-50 border border-red-200 text-xs text-red-700">
+                  {authError}
+                </div>
+              )}
+              <button
+                type="button"
+                onClick={signInWithGoogle}
+                className="w-full py-2.5 px-4 rounded-lg bg-[#18181B] text-white text-sm font-medium hover:bg-zinc-800 transition-colors"
+              >
+                Sign in with Google
+              </button>
+            </div>
+          ) : (
+            <div className="space-y-4">
+              <p className="text-sm text-zinc-600 leading-relaxed">
+                Signed in as <span className="font-medium text-zinc-950">{user.email}</span>. Seller Desk controls are restricted to the store administrator account.
+              </p>
+              <button
+                type="button"
+                onClick={signOutUser}
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-[#E5E5E0] text-xs font-medium text-zinc-700 hover:border-zinc-400"
+              >
+                <LogOut className="w-3.5 h-3.5" />
+                Switch Google Account
+              </button>
+            </div>
+          )}
+        </div>
+      </div>
+    );
   }
 
   return (

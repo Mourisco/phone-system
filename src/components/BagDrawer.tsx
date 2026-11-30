@@ -1,5 +1,6 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { CheckCircle2, Minus, Plus, Trash2, X } from 'lucide-react';
+import { useAuth } from '../contexts/AuthContext';
 import type { BagItem, Order, PaymentMethod } from '../types/phone';
 import { PhoneMedia } from './PhoneMedia';
 
@@ -20,6 +21,7 @@ export function BagDrawer({
   onRemoveItem,
   onOrderSuccess,
 }: BagDrawerProps) {
+  const { user, getFreshToken } = useAuth();
   const [customerName, setCustomerName] = useState('');
   const [customerEmail, setCustomerEmail] = useState('');
   const [customerPhone, setCustomerPhone] = useState('');
@@ -29,6 +31,13 @@ export function BagDrawer({
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [confirmedOrder, setConfirmedOrder] = useState<Order | null>(null);
+
+  useEffect(() => {
+    if (isOpen && user) {
+      if (!customerName && user.displayName) setCustomerName(user.displayName);
+      if (!customerEmail && user.email) setCustomerEmail(user.email);
+    }
+  }, [isOpen, user, customerName, customerEmail]);
 
   if (!isOpen) return null;
 
@@ -44,9 +53,14 @@ export function BagDrawer({
     setSubmitting(true);
     setError(null);
     try {
+      const token = await getFreshToken();
+      const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+      if (token) {
+        headers.Authorization = `Bearer ${token}`;
+      }
       const res = await fetch('/api/orders', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers,
         body: JSON.stringify({
           customerName,
           customerEmail,
@@ -262,8 +276,8 @@ export function BagDrawer({
                 </div>
               </div>
 
-              <form onSubmit={handleCheckout} className="space-y-3 pt-4 border-t border-[#E5E5E0]">
-                <h3 className="text-sm font-semibold text-zinc-950">Delivery & Payment Details</h3>
+              <form onSubmit={handleCheckout} className="space-y-3 pt-4 pb-[max(1rem,env(safe-area-inset-bottom))] border-t border-[#E5E5E0]">
+                <h3 className="text-sm font-semibold text-zinc-950">Delivery &amp; Payment Details</h3>
 
                 {error && (
                   <div className="p-3 rounded-lg bg-red-50 border border-red-200 text-xs text-red-700">
@@ -277,7 +291,7 @@ export function BagDrawer({
                   value={customerName}
                   onChange={(e) => setCustomerName(e.target.value)}
                   placeholder="Full Name"
-                  className="w-full px-3.5 py-2.5 text-sm rounded-lg border border-[#E5E5E0] bg-white focus:outline-none focus:border-[#1D4ED8]"
+                  className="w-full px-3.5 py-2.5 text-base sm:text-sm rounded-lg border border-[#E5E5E0] bg-white focus:outline-none focus:border-[#1D4ED8]"
                 />
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                   <input
@@ -286,7 +300,7 @@ export function BagDrawer({
                     value={customerEmail}
                     onChange={(e) => setCustomerEmail(e.target.value)}
                     placeholder="Email Address"
-                    className="w-full px-3.5 py-2.5 text-sm rounded-lg border border-[#E5E5E0] bg-white focus:outline-none focus:border-[#1D4ED8]"
+                    className="w-full px-3.5 py-2.5 text-base sm:text-sm rounded-lg border border-[#E5E5E0] bg-white focus:outline-none focus:border-[#1D4ED8]"
                   />
                   <input
                     type="tel"
@@ -294,7 +308,7 @@ export function BagDrawer({
                     value={customerPhone}
                     onChange={(e) => setCustomerPhone(e.target.value)}
                     placeholder="Phone Number"
-                    className="w-full px-3.5 py-2.5 text-sm rounded-lg border border-[#E5E5E0] bg-white focus:outline-none focus:border-[#1D4ED8]"
+                    className="w-full px-3.5 py-2.5 text-base sm:text-sm rounded-lg border border-[#E5E5E0] bg-white focus:outline-none focus:border-[#1D4ED8]"
                   />
                 </div>
                 <input
@@ -303,7 +317,7 @@ export function BagDrawer({
                   value={shippingAddress}
                   onChange={(e) => setShippingAddress(e.target.value)}
                   placeholder="Street Address, City & State"
-                  className="w-full px-3.5 py-2.5 text-sm rounded-lg border border-[#E5E5E0] bg-white focus:outline-none focus:border-[#1D4ED8]"
+                  className="w-full px-3.5 py-2.5 text-base sm:text-sm rounded-lg border border-[#E5E5E0] bg-white focus:outline-none focus:border-[#1D4ED8]"
                 />
                 <div className="grid grid-cols-2 gap-2.5">
                   <input
@@ -312,13 +326,14 @@ export function BagDrawer({
                     value={postalCode}
                     onChange={(e) => setPostalCode(e.target.value)}
                     placeholder="Postal Code"
-                    className="w-full px-3.5 py-2.5 text-sm rounded-lg border border-[#E5E5E0] bg-white focus:outline-none focus:border-[#1D4ED8]"
+                    className="w-full px-3.5 py-2.5 text-base sm:text-sm rounded-lg border border-[#E5E5E0] bg-white focus:outline-none focus:border-[#1D4ED8]"
                   />
                   <select
                     value={paymentMethod}
                     onChange={(e) => setPaymentMethod(e.target.value as PaymentMethod)}
-                    className="w-full px-3 py-2.5 text-sm rounded-lg border border-[#E5E5E0] bg-white focus:outline-none focus:border-[#1D4ED8]"
+                    className="w-full px-3 py-2.5 text-base sm:text-sm rounded-lg border border-[#E5E5E0] bg-white focus:outline-none focus:border-[#1D4ED8]"
                   >
+                    <option value="Apple Pay">Apple Pay</option>
                     <option value="Card">Credit / Debit Card</option>
                     <option value="Cash on Delivery">Cash on Delivery</option>
                     <option value="Bank Transfer">Bank Transfer</option>
@@ -328,7 +343,7 @@ export function BagDrawer({
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="w-full py-3 px-4 rounded-lg bg-[#18181B] text-white text-sm font-medium hover:bg-zinc-800 disabled:bg-zinc-400 transition-colors"
+                  className="w-full min-h-[44px] py-3 px-4 rounded-lg bg-[#18181B] text-white text-sm font-medium hover:bg-zinc-800 disabled:bg-zinc-400 transition-colors"
                 >
                   {submitting ? 'Confirming Order...' : `Place Order — $${totalAmount.toFixed(2)}`}
                 </button>

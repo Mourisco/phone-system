@@ -27,6 +27,7 @@ declare(strict_types=1);
         <input name="brand" placeholder="Brand" required />
         <input name="name" placeholder="Model Name" required />
         <select name="category">
+          <option value="iPhone">iPhone</option>
           <option value="Flagship">Flagship</option>
           <option value="Foldable">Foldable</option>
           <option value="Rugged">Rugged</option>
